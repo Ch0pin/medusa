@@ -445,7 +445,7 @@ class MedusaAndroidBridge:
                 stage in {"attach", "spawn", "resolve_process"} or kind in {"TimedOutError", "ProcessNotRespondingError"}):
             return "process_stop_timeout", (
                 "Check the target PID and freezer state. If frozen, bring the existing app to the foreground and retry. "
-                "Relaunch the app only with explicit caller approval, preserving account and data state."
+                "If the timeout persists, a process-only relaunch may help; preserve account and data state."
             )
         if re.search(r"device.*(?:offline|not found|unauthorized)|no devices/emulators found", text):
             return "device_offline", "Reconnect or authorize the selected device and recheck its reachability."
@@ -739,7 +739,7 @@ class MedusaAndroidBridge:
                 category = "attach_unstable" if report["status"] == "failed" else "attach_unverified"
                 failure = self._set_failure(
                     category, f"Attach observation {report['status']} after {report['observed_seconds']}s: {report['reason']}",
-                    "Inspect the PID, detach details, modules and recent output. Any application restart requires explicit approval.",
+                    "Inspect the PID, detach details, modules and recent output.",
                 )
                 failure["attach_stability"] = dict(report)
             elif self.last_failure and self.last_failure.get("category") in {"attach_unstable", "attach_unverified"}:
@@ -1850,7 +1850,7 @@ class MedusaAndroidBridge:
                     "action": "Recheck application PIDs and complete old-session cleanup before an explicit attach."}
         if status.get("app_alive") is False:
             return {"category": "app_not_running", "message": "No application process is currently confirmed running.",
-                    "action": "Ask the caller to open the app; attach to its existing process. Relaunch/spawn requires explicit caller approval."}
+                    "action": "Launch the app normally and attach with spawn=False, or use spawn=True to launch it through Frida. Preserve account and data state."}
         return {"category": "none", "message": None, "action": None}
 
     def _current_failure(self, target: dict[str, Any], output_health: dict[str, Any]) -> dict[str, Any] | None:

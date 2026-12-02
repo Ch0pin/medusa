@@ -44,7 +44,7 @@ class FailureClassificationTests(unittest.TestCase):
                 result = self.classify()
                 self.assertEqual(result['category'], 'process_stop_timeout')
                 self.assertEqual(result['output_condition']['category'], 'none')
-                self.assertIn('explicit caller approval', result['action'])
+                self.assertIn('preserve account and data state', result['action'])
 
     def test_wrapper_preserves_root_exception_and_operation(self):
         cause = self.module.frida.TimedOutError('unexpectedly timed out while waiting for stop from process')

@@ -1885,7 +1885,8 @@ $adb remount
         try:
             sha256 = self.guava.sha256sum(apk_file)
             if self.guava.sha256Exists(sha256):
-                print("[i] The application has already being analysed !")
+                self.guava.refresh_framework(apk_file, sha256)
+                print("[i] The application has already been analysed; framework detection refreshed.")
                 self.info = self.database.get_app_info(sha256)
                 self.print_application_info(self.info)
             else:

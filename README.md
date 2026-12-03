@@ -124,6 +124,8 @@ show exposure | grep exported
 
 Reports retain their terminal formatting and use plain text without terminal colour escapes when redirected. Prompts, progress messages, and diagnostics remain on the console. Use quotes around output filenames containing spaces.
 
+Mango's launcher automatically uses the checkout's `.venv` when available. Its framework detector combines indicators from the supplied APK's files, manifest and XML resources, including Flutter base-only evidence and Android Navigation graphs. Re-import an existing APK to refresh its stored detection. See the [Mango launcher and detection guide](docs/mango-framework-detection.md).
+
 ## MCP Server Support
 
 MCP supports module catalog refresh, validated file imports, additional module roots, and optional compact diagnostic views. Raw log files remain complete. See the [module catalog and logging guide](docs/module-catalog-and-logs.md).

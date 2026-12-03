@@ -1,11 +1,12 @@
 #!/bin/sh
-
-SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
-
-
-if [ "$#" -eq 1 ]; then
-    python3 $SCRIPT_DIR/mango.py $1
+# Prefer this checkout's environment without requiring shell activation.
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+PYTHON="$SCRIPT_DIR/.venv/bin/python"
+if [ -x "$PYTHON" ]; then
+    VIRTUAL_ENV="$SCRIPT_DIR/.venv"
+    PATH="$VIRTUAL_ENV/bin:$PATH"
+    export VIRTUAL_ENV PATH
 else
-    python3 $SCRIPT_DIR/mango.py
+    PYTHON=python3
 fi
-
+exec "$PYTHON" "$SCRIPT_DIR/mango.py" "$@"

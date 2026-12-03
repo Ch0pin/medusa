@@ -171,6 +171,9 @@ class ApkDatabase:
         targetSdkVersion, maxSdkVersion, permissions, libraries, debuggable, allowbackup, androidManifest, stringResources, original_filename, tampered, framework) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
         self.execute_update(sql, attribs)
 
+    def update_framework(self, sha256, framework):
+        self.execute_update('UPDATE Application SET framework=? WHERE sha256=?', (framework, sha256))
+
     def update_intent_filters(self, attribs):
         sql = """INSERT INTO IntentFilters(app_sha256, componentName, actionList, categoryList, dataList) values(?,?,?,?,?)"""
         self.execute_update(sql, attribs)

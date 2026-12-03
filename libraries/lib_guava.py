@@ -1,4 +1,3 @@
-import fnmatch
 import hashlib
 import io
 import json
@@ -15,6 +14,7 @@ from apkInspector.indicators import apk_tampering_check
 
 # Local application/library specific imports
 from libraries.intent_filter import IntentFilter
+from libraries.framework_detection import inspect_frameworks
 from libraries.logging_config import setup_logging
 
 
@@ -472,21 +472,16 @@ class Guava:
         self.application_database.delete_note(index)
 
     def detect_framework(self, parsed_apk):
-        assets = parsed_apk.get_files()
-        for entry in assets:
-            if 'index.android.bundle' in entry:
-                return 'React Native'
-            elif fnmatch.fnmatch(entry, '*cordova*.js') or ('www/index.html' in assets and 'www/js/index.js' in assets):
-                return 'Ionic Cordova'
-            elif fnmatch.fnmatch(entry, '*libflutter.so'):
-                for fEntry in assets:
-                    if fnmatch.fnmatch(fEntry, '*libapp.so'):
-                        return 'Flutter'
-            elif fnmatch.fnmatch(entry, '*assemblies.manifest'):
-                for xEntry in assets:
-                    if fnmatch.fnmatch(xEntry, '*assemblies.blob'):
-                        return 'Xamarin'   
-        return 'None Detected'
+        result = inspect_frameworks(parsed_apk)
+        for warning in result.warnings:
+            logger.warning('Framework detection: %s', warning)
+        return result.summary
+
+    def refresh_framework(self, apk_file, sha256):
+        """Refresh only detection for a previously imported, hash-matched APK."""
+        framework = self.detect_framework(apk.APK(apk_file))
+        self.application_database.update_framework(sha256, framework)
+        return framework
 
 
     def detect_tampering(self, parsed_apk):
